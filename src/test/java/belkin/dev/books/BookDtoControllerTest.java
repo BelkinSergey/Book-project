@@ -1,38 +1,41 @@
-package belkin.dev;
+package belkin.dev.books;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import belkin.dev.AbstractTest;
+import belkin.dev.author.Author;
+import belkin.dev.author.AuthorService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@AutoConfigureMockMvc
-@SpringBootTest
-class BookControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc; //помогает отправлять http запросы прямо из джава когда во время тестов к нашим контроллерам
+class BookDtoControllerTest extends AbstractTest {
+
 
     @Autowired
     private BookService bookService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();// для перевода джава объектов в json и обратно
+    @Autowired
+    private AuthorService authorService;
+
 
     @Test
     void shouldSuccessCreateBook() throws Exception {
-        var book = new Book(null,
+
+        Author author = createDummyAuthor();
+        var book = new BookDto(
                 null,
-                "Andrew",
+                "some-name",
+                author.id(),
                 2024,
                 100,
-                5000
+                6000
         );
         String bookJson = objectMapper.writeValueAsString(book);
 
@@ -45,17 +48,19 @@ class BookControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        Book bookResponse=objectMapper.readValue(createdBookJson, Book.class);
+        BookDto bookDtoResponse = objectMapper.readValue(createdBookJson, BookDto.class);
 
-        Assertions.assertNotNull(bookResponse.id());
-        Assertions.assertEquals(book.name(), bookResponse.name());
+        Assertions.assertNotNull(bookDtoResponse.id());
+        Assertions.assertEquals(book.name(), bookDtoResponse.name());
     }
+
 
     @Test
     void shouldNotCreateBookWhenRequestNotValid() throws Exception {
-        var book = new Book(null,
+        var book = new BookDto(
                 null,
-                "Andrew",
+                null,
+                1L,
                 2024,
                 100,
                 5000
@@ -72,13 +77,17 @@ class BookControllerTest {
 
     @Test
     void shouldSuccessSearchBookById() throws Exception {
-        var book = new Book(null,
+
+        var author = createDummyAuthor();
+        var book = new Book(
+                null,
                 "Kolobok",
-                "Andrew",
+                author.id(),
                 2024,
                 100,
                 5000
         );
+
         book = bookService.createBook(book);
 
 
@@ -88,10 +97,20 @@ class BookControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        Book foundBook = objectMapper.readValue(foundBookJson, Book.class);
+        BookDto foundBookDto = objectMapper.readValue(foundBookJson, BookDto.class);
 
         org.assertj.core.api.Assertions.assertThat(book)
                 .usingRecursiveComparison()
-                .isEqualTo(foundBook);
+                .isEqualTo(foundBookDto);
+    }
+
+    private Author createDummyAuthor() {
+
+        return authorService.createAuthor(new Author(
+                null,
+                "author-name" + getRandomInt(),
+                1900,
+                List.of()
+        ));
     }
 }

@@ -1,8 +1,8 @@
-package belkin.dev;
+package belkin.dev.books;
 
 import jakarta.validation.constraints.*;
 
-public record Book(
+public record BookDto(
 
         @Null
         Long id,
@@ -11,9 +11,8 @@ public record Book(
         @NotBlank
         String name,
 
-        @Size(max = 30)
-        @NotBlank
-        String authorName,
+        @NotNull
+        Long authorId,
 
         @Min(0)
         @NotNull

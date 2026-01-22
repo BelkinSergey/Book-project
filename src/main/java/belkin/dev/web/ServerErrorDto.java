@@ -1,4 +1,4 @@
-package belkin.dev;
+package belkin.dev.web;
 
 import java.time.LocalDateTime;
 
